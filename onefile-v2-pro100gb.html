@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ONEFILE — Cloud Drive</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --red:#c0392b; --red2:#e74c3c;
+  --black:#0a0a0a; --s1:#111; --s2:#1a1a1a; --s3:#222; --s4:#2e2e2e;
+  --border:rgba(255,255,255,0.07); --border2:rgba(255,255,255,0.13);
+  --text:#f0ede8; --muted:#666; --muted2:#999; --white:#fff;
+  --gold:#f0a500; --green:#27c27a;
+}
+body.light {
+  --black:#f5f5f5; --s1:#ffffff; --s2:#f0f0f0; --s3:#e8e8e8; --s4:#d8d8d8;
+  --border:rgba(0,0,0,0.08); --border2:rgba(0,0,0,0.14);
+  --text:#1a1a1a; --muted:#999; --muted2:#666; --white:#111;
+  --gold:#b07800; --green:#1a8a50;
+}
+html,body { height:100%; background:var(--black); color:var(--text); font-family:'DM Sans',sans-serif; font-size:14px; }
+body { overflow:hidden; }
+/* extra new-feature styles */
+.enc-badge{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:600;padding:2px 7px;border-radius:20px;background:rgba(39,194,122,.12);color:var(--green);border:1px solid rgba(39,194,122,.25);font-family:'DM Mono',monospace;}
+.share-exp{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap;}
+.share-opt{flex:1;min-width:70px;padding:7px 6px;background:var(--s3);border:1px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;color:var(--muted2);cursor:pointer;text-align:center;transition:all .15s;}
+.share-opt.on{background:var(--red);border-color:var(--red);color:white;}
+.share-url{width:100%;background:var(--s3);border:1px solid var(--border2);border-radius:8px;padding:9px 12px;font-family:'DM Mono',monospace;font-size:11px;color:var(--text);outline:none;margin-bottom:10px;}
+.filter-bar{display:flex;gap:8px;align-items:center;margin-bottom:14px;flex-wrap:wrap;}
+.fsel{background:var(--s3);border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-family:'DM Sans',sans-serif;font-size:12px;color:var(--text);outline:none;cursor:pointer;}
+.fsel:focus{border-color:var(--red);}
+.prev-wrap{width:100%;max-height:60vh;overflow:auto;display:flex;align-items:center;justify-content:center;background:var(--s3);border-radius:10px;margin:12px 0;min-height:200px;}
+.prev-wrap img{max-width:100%;max-height:60vh;border-radius:8px;}
+.prev-wrap iframe{width:100%;height:55vh;border:none;border-radius:8px;}
+.prev-wrap pre{padding:16px;font-family:'DM Mono',monospace;font-size:12px;color:var(--text);white-space:pre-wrap;word-break:break-all;text-align:left;width:100%;}
+.prev-wrap video{max-width:100%;max-height:55vh;border-radius:8px;}
+.log-list{max-height:340px;overflow-y:auto;}
+.log-item{display:flex;align-items:flex-start;gap:10px;padding:10px 14px;border-bottom:1px solid var(--border);}
+.log-item:last-child{border-bottom:none;}
+.log-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:4px;}
+.log-dot.up{background:var(--green);}
+.log-dot.dl{background:var(--gold);}
+.log-dot.del{background:var(--red2);}
+.log-dot.sh{background:#7b8fff;}
+.log-body{flex:1;min-width:0;}
+.log-fn{font-size:12px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.log-meta{font-size:11px;color:var(--muted);margin-top:1px;}
+.ana-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+.ana-card{background:var(--s2);border-radius:10px;padding:14px;}
+.ana-val{font-size:22px;font-weight:600;color:var(--text);font-family:'DM Mono',monospace;}
+.ana-lbl{font-size:11px;color:var(--muted);margin-top:2px;}
+.ana-bars{margin-bottom:14px;}
+.ana-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.ana-row-lbl{font-size:12px;color:var(--muted2);width:70px;flex-shrink:0;}
+.ana-track{flex:1;height:6px;background:var(--s3);border-radius:10px;overflow:hidden;}
+.ana-fill{height:100%;border-radius:10px;transition:width .6s cubic-bezier(.16,1,.3,1);}
+.ana-row-val{font-size:11px;color:var(--muted);font-family:'DM Mono',monospace;width:50px;text-align:right;}
+
+.mb-wide{max-width:680px;}
+.topbar-icon{padding:8px 10px;background:var(--s3);border:1px solid var(--border);border-radius:9px;color:var(--muted2);cursor:pointer;display:flex;align-items:center;transition:all .15s;}
+.topbar-icon:hover{background:var(--s4);color:var(--text);}
+.topbar-icon svg{width:15px;height:15px;fill:currentColor;}
+.topbar-icon.active{background:rgba(192,57,43,.15);border-color:rgba(192,57,43,.4);color:var(--red2);}
+
+/* PAGE SYSTEM — only one visible at a time */
+.page { display:none; }
+.page.on { display:block; }
+
+/* ══ LOGIN ══ */
+#pgLogin {
+  height:100vh; display:none; align-items:center; justify-content:center;
+  position:relative; overflow:hidden; background:var(--black);
+}
+#pgLogin.on { display:flex; }
+.lg-bg  { position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 70% 50%,rgba(192,57,43,.1),transparent 60%);pointer-events:none; }
+.lg-grid{ position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.02) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.02) 1px,transparent 1px);background-size:48px 48px;pointer-events:none; }
+.lg-card{ position:relative;z-index:2;width:400px;background:var(--s1);border:1px solid var(--border2);border-radius:18px;overflow:hidden;animation:cardIn .45s cubic-bezier(.16,1,.3,1) both; }
+@keyframes cardIn { from{opacity:0;transform:translateY(20px) scale(.97)} to{opacity:1;transform:none} }
+@keyframes shake { 0%{transform:translateX(0)} 15%{transform:translateX(-8px)} 30%{transform:translateX(8px)} 45%{transform:translateX(-6px)} 60%{transform:translateX(6px)} 75%{transform:translateX(-3px)} 90%{transform:translateX(3px)} 100%{transform:translateX(0)} }
+.lg-hd  { padding:32px 32px 24px;border-bottom:1px solid var(--border); }
+.lg-logo{ display:flex;align-items:center;gap:11px;margin-bottom:8px; }
+.lg-icon{ width:42px;height:42px;background:var(--red);border-radius:11px;display:flex;align-items:center;justify-content:center; }
+.lg-icon svg{ width:21px;height:21px;fill:white; }
+.lg-wm  { font-family:'Bebas Neue',sans-serif;font-size:30px;letter-spacing:3px;color:var(--white);line-height:1; }
+.lg-wm span{ color:var(--red2); }
+.lg-tag { font-size:12px;color:var(--muted2); }
+.lg-body{ padding:24px 32px 32px; }
+.lg-tabs{ display:flex;background:var(--s3);border-radius:9px;padding:3px;margin-bottom:20px; }
+.lg-tab { flex:1;padding:7px;background:none;border:none;color:var(--muted2);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;border-radius:7px;cursor:pointer;transition:all .18s; }
+.lg-tab.on{ background:var(--red);color:white; }
+.f      { margin-bottom:14px; }
+.f label{ display:block;font-size:10px;font-weight:600;color:var(--muted2);text-transform:uppercase;letter-spacing:.8px;margin-bottom:5px; }
+.f input{ width:100%;background:var(--s3);border:1px solid var(--border);border-radius:9px;padding:10px 13px;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--text);outline:none;transition:border-color .2s; }
+.f input:focus{ border-color:var(--red); }
+.f input.valid{ border-color:var(--green) !important; }
+.f input.invalid{ border-color:var(--red2) !important; }
+.f input::placeholder{ color:var(--muted); }
+.pw-wrap{ position:relative; }
+.pw-wrap input{ padding-right:40px; }
+.pw-eye{ position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);cursor:pointer;padding:2px;display:flex;align-items:center; }
+.pw-eye:hover{ color:var(--text); }
+.pw-eye svg{ width:16px;height:16px;fill:currentColor; }
+.lg-err { margin-top:10px;padding:9px 12px;background:rgba(192,57,43,.1);border:1px solid rgba(192,57,43,.25);border-radius:7px;font-size:12px;color:var(--red2);display:none; }
+.btn-si { width:100%;margin-top:6px;padding:12px;background:var(--red);border:none;border-radius:9px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;color:white;cursor:pointer;transition:background .18s; }
+.btn-si:hover{ background:#a93226; }
+.btn-si:disabled{ opacity:.5;cursor:not-allowed; }
+.lg-ft  { padding:14px 32px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:center;gap:6px;font-size:11px;color:var(--muted); }
+
+/* ══ APP SHELL ══ */
+#pgApp { display:none;flex-direction:column;height:100vh;position:relative; }
+#pgApp.on{ display:flex; }
+
+/* Banner */
+.banner{ background:#14100a;border-bottom:1px solid rgba(240,165,0,.25);padding:9px 20px;display:flex;align-items:center;gap:12px;font-size:12px;color:var(--gold);font-family:'DM Mono',monospace;flex-shrink:0; }
+.btn-cfg-open{ background:var(--red);color:white;border:none;border-radius:6px;padding:5px 16px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:background .15s; }
+.btn-cfg-open:hover{ background:#a93226; }
+.banner-x{ margin-left:auto;background:none;border:1px solid rgba(240,165,0,.3);border-radius:5px;color:var(--gold);font-size:11px;padding:2px 8px;cursor:pointer; }
+
+.shell{ display:flex;flex:1;overflow:hidden; }
+
+/* Sidebar */
+.sb{ width:218px;background:var(--s1);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0; }
+.sb-logo{ padding:20px 18px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px; }
+.sb-icon{ width:34px;height:34px;background:var(--red);border-radius:9px;display:flex;align-items:center;justify-content:center; }
+.sb-icon svg{ width:17px;height:17px;fill:white; }
+.sb-wm  { font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;color:var(--white);line-height:1; }
+.sb-wm span{ color:var(--red2); }
+.sb-nav { flex:1;padding:12px 0;overflow-y:auto; }
+.sb-sec { padding:0 10px; }
+.sb-lbl { font-size:9px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);padding:0 8px;margin:12px 0 4px; }
+.ni{ display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:8px;font-size:13px;color:var(--muted2);cursor:pointer;border:none;background:none;width:100%;text-align:left;border-left:2px solid transparent;font-family:'DM Sans',sans-serif;transition:all .12s; }
+.ni:hover{ background:var(--s3);color:var(--text); }
+.ni.on{ background:rgba(192,57,43,.12);color:var(--text);border-left-color:var(--red); }
+.ni svg{ width:14px;height:14px;flex-shrink:0; }
+.ni-c{ margin-left:auto;background:var(--s4);color:var(--muted2);font-size:10px;font-weight:600;padding:1px 6px;border-radius:20px;font-family:'DM Mono',monospace; }
+.ni.on .ni-c{ background:rgba(192,57,43,.3);color:var(--red2); }
+.sb-sto{ padding:14px 18px;border-top:1px solid var(--border); }
+.st-hd{ display:flex;justify-content:space-between;margin-bottom:8px; }
+.st-lb{ font-size:11px;color:var(--muted2); }
+.st-pc{ font-family:'DM Mono',monospace;font-size:11px;color:var(--red2);font-weight:500; }
+.st-tr{ height:4px;background:var(--s4);border-radius:10px;overflow:hidden;margin-bottom:7px; }
+.st-fi{ height:100%;background:linear-gradient(90deg,var(--red),var(--red2));border-radius:10px;transition:width .5s; }
+.st-dt{ font-size:11px;color:var(--muted);margin-bottom:10px; }
+.st-dt strong{ color:var(--text);font-weight:500; }
+.btn-upg{ width:100%;padding:7px;background:none;border:1px solid rgba(192,57,43,.35);border-radius:7px;color:var(--red2);font-size:12px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif; }
+.btn-upg:hover{ background:rgba(192,57,43,.1); }
+.sb-usr{ padding:12px 18px;border-top:1px solid var(--border);display:flex;align-items:center;gap:9px; }
+.u-av{ width:30px;height:30px;background:var(--red);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:white;flex-shrink:0; }
+.u-meta{ flex:1;min-width:0; }
+.u-nm{ font-size:12px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+.u-em{ font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+.btn-lo{ background:none;border:none;color:var(--muted);cursor:pointer;padding:4px;border-radius:5px;flex-shrink:0; }
+.btn-lo:hover{ color:var(--red2);background:var(--s3); }
+.btn-lo svg{ width:14px;height:14px;display:block; }
+
+/* Main */
+.main{ flex:1;display:flex;flex-direction:column;overflow:hidden; }
+.topbar{ display:flex;align-items:center;gap:10px;padding:12px 22px;border-bottom:1px solid var(--border);background:var(--s1);flex-shrink:0; }
+.sw{ flex:1;position:relative;display:flex;align-items:center; }
+.sw svg{ position:absolute;left:11px;width:14px;height:14px;fill:var(--muted);pointer-events:none; }
+.sw input{ width:100%;background:var(--s3);border:1px solid var(--border);border-radius:9px;padding:8px 12px 8px 34px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text);outline:none;transition:border-color .2s; }
+.sw input:focus{ border-color:var(--red); }
+.sw input::placeholder{ color:var(--muted); }
+.btn-rf{ padding:8px 11px;background:var(--s3);border:1px solid var(--border);border-radius:9px;color:var(--muted2);cursor:pointer;display:flex;align-items:center; }
+.btn-rf:hover{ background:var(--s4);color:var(--text); }
+.btn-rf svg{ width:15px;height:15px;fill:currentColor; }
+.btn-up2{ display:flex;align-items:center;gap:7px;padding:8px 16px;background:var(--red);border:none;border-radius:9px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;color:white;cursor:pointer;transition:background .15s; }
+.btn-up2:hover{ background:#a93226; }
+.btn-up2 svg{ width:13px;height:13px;fill:white; }
+.content{ flex:1;overflow-y:auto;padding:22px; }
+.sec-hd{ display:flex;align-items:center;justify-content:space-between;margin-bottom:14px; }
+.sec-ti{ font-size:10px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted); }
+.bkt-lb{ font-size:11px;color:var(--muted);font-family:'DM Mono',monospace; }
+.fw{ background:var(--s1);border:1px solid var(--border);border-radius:13px;overflow:hidden; }
+.ft{ width:100%;border-collapse:collapse; }
+.ft th{ padding:10px 15px;text-align:left;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);border-bottom:1px solid var(--border);background:var(--s2); }
+.ft td{ padding:10px 15px;border-bottom:1px solid var(--border);vertical-align:middle;font-size:13px; }
+.ft tbody tr:last-child td{ border-bottom:none; }
+.ft tbody tr:hover td{ background:var(--s2);cursor:pointer; }
+.fnc{ display:flex;align-items:center;gap:11px; }
+.fi{ width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0; }
+.fi svg{ width:14px;height:14px; }
+.fn{ font-size:13px;color:var(--text); }
+.fp{ font-size:11px;color:var(--muted);margin-top:1px; }
+.fsz{ color:var(--muted);font-family:'DM Mono',monospace;font-size:11px; }
+.fdt{ color:var(--muted);font-size:12px; }
+.s3b{ display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:600;padding:3px 8px;border-radius:20px;font-family:'DM Mono',monospace;background:rgba(240,165,0,.1);color:var(--gold);border:1px solid rgba(240,165,0,.2); }
+.ra{ display:flex;gap:5px;justify-content:flex-end;opacity:0;transition:opacity .12s; }
+.ft tbody tr:hover .ra{ opacity:1; }
+.ab{ background:none;border:none;color:var(--muted);cursor:pointer;padding:5px 6px;border-radius:5px;display:flex;align-items:center;transition:all .12s; }
+.ab:hover{ background:var(--s4);color:var(--text); }
+.ab.del:hover{ background:rgba(192,57,43,.15);color:var(--red2); }
+.ab svg{ width:14px;height:14px;fill:currentColor; }
+.es{ padding:52px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px; }
+.es svg{ width:48px;height:48px;fill:var(--s4); }
+.es p{ font-size:14px;color:var(--muted); }
+.ls{ padding:52px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px;color:var(--muted); }
+.sp{ width:28px;height:28px;border:3px solid var(--s4);border-top-color:var(--red);border-radius:50%;animation:spin .8s linear infinite; }
+@keyframes spin{ to{transform:rotate(360deg)} }
+
+/* ══ MODALS — position:absolute inside #pgApp ══ */
+.ov{
+  display:none;
+  position:absolute;inset:0;z-index:999;
+  background:rgba(0,0,0,.85);
+  align-items:center;justify-content:center;padding:20px;
+}
+.ov.on{ display:flex; }
+.mb{ background:var(--s1);border:1px solid var(--border2);border-radius:16px;width:100%;max-width:510px;overflow:hidden; }
+.mhd{ display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--border); }
+.mhd-ti{ font-size:15px;font-weight:600;color:var(--white); }
+.mx{ background:none;border:none;color:var(--muted2);font-size:20px;cursor:pointer;padding:0 6px;line-height:1;border-radius:5px; }
+.mx:hover{ background:var(--s3);color:var(--text); }
+
+/* Config modal body */
+.cb{ padding:20px 22px 24px; }
+.cnote{ font-size:12px;color:var(--muted2);line-height:1.65;background:var(--s2);border-left:3px solid var(--red);border-radius:0 8px 8px 0;padding:10px 14px;margin-bottom:18px; }
+.cnote strong{ color:var(--text); }
+.cgrid{ display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px; }
+.cgrid.full{ grid-template-columns:1fr; }
+.cf label{ display:block;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--muted2);margin-bottom:5px; }
+.cf input{ width:100%;background:var(--s3);border:1px solid var(--border2);border-radius:8px;padding:9px 12px;font-family:'DM Mono',monospace;font-size:12px;color:var(--text);outline:none;transition:border-color .2s; }
+.cf input:focus{ border-color:var(--red); }
+.cf input::placeholder{ color:var(--muted); }
+.cerr{ font-size:12px;color:var(--red2);background:rgba(192,57,43,.1);border:1px solid rgba(192,57,43,.25);border-radius:7px;padding:8px 12px;margin-bottom:14px;display:none; }
+.btn-sv{ width:100%;padding:12px;background:var(--red);border:none;border-radius:9px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;color:white;cursor:pointer;transition:background .15s; }
+.btn-sv:hover{ background:#a93226; }
+
+/* Upload modal */
+.dz{ margin:18px 22px;border:2px dashed var(--s4);border-radius:11px;padding:34px 20px;display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer;transition:all .2s;text-align:center; }
+.dz:hover,.dz.on{ border-color:var(--red);background:rgba(192,57,43,.05); }
+.dz svg{ width:40px;height:40px;fill:var(--s4);transition:fill .2s; }
+.dz:hover svg,.dz.on svg{ fill:var(--red); }
+.dz-ti{ font-size:14px;font-weight:500;color:var(--text); }
+.dz-sb{ font-size:12px;color:var(--muted); }
+.qu{ margin:0 22px 4px;max-height:180px;overflow-y:auto;border:1px solid var(--border);border-radius:9px; }
+.qi{ display:flex;align-items:center;gap:10px;padding:9px 13px;border-bottom:1px solid var(--border);font-size:13px; }
+.qi:last-child{ border-bottom:none; }
+.qi-n{ flex:1;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+.qi-sz{ font-size:11px;color:var(--muted);font-family:'DM Mono',monospace;flex-shrink:0; }
+.qi-st{ font-size:11px;flex-shrink:0;min-width:44px;text-align:right;font-family:'DM Mono',monospace; }
+.pw{ margin:4px 22px 14px; }
+.pt{ height:4px;background:var(--s4);border-radius:10px;overflow:hidden; }
+.pf{ height:100%;background:linear-gradient(90deg,var(--red),var(--red2));border-radius:10px;transition:width .25s;width:0; }
+.pl{ font-size:11px;color:var(--muted);margin-top:5px;font-family:'DM Mono',monospace; }
+.uft{ display:flex;align-items:center;justify-content:space-between;padding:14px 22px;border-top:1px solid var(--border);background:var(--s2); }
+.uft-note{ display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted); }
+.uft-note svg{ width:11px;height:11px;fill:var(--gold); }
+.uft-btns{ display:flex;gap:10px; }
+.btn-cx{ padding:8px 15px;background:var(--s3);border:1px solid var(--border2);border-radius:8px;color:var(--muted2);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer; }
+.btn-cx:hover{ background:var(--s4);color:var(--text); }
+.btn-go{ padding:8px 18px;background:var(--red);border:none;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;color:white;cursor:pointer; }
+.btn-go:hover{ background:#a93226; }
+.btn-go:disabled{ opacity:.45;cursor:not-allowed; }
+
+/* Toast */
+.toast{ position:absolute;bottom:22px;right:22px;z-index:9999;padding:11px 17px;border-radius:9px;font-size:13px;font-weight:500;display:none;pointer-events:none; }
+.toast.on{ display:block;animation:tIn .2s ease; }
+.toast.ok{ background:#0d2218;color:var(--green);border:1px solid rgba(39,194,122,.3); }
+.toast.er{ background:#280f0f;color:var(--red2);border:1px solid rgba(192,57,43,.3); }
+.toast.in{ background:#191208;color:var(--gold);border:1px solid rgba(240,165,0,.3); }
+@keyframes tIn{ from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
+
+::-webkit-scrollbar{ width:5px; }
+::-webkit-scrollbar-track{ background:transparent; }
+::-webkit-scrollbar-thumb{ background:var(--s4);border-radius:10px; }
+</style>
+</head>
+<body>
+
+<!-- ══ LOGIN PAGE ══ -->
+<div id="pgLogin" class="on">
+  <div class="lg-bg"></div><div class="lg-grid"></div>
+  <div class="lg-card">
+    <div class="lg-hd">
+      <div class="lg-logo">
+        <div class="lg-icon"><svg viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"/></svg></div>
+        <div class="lg-wm">ONE<span>FILE</span></div>
+      </div>
+      <div class="lg-tag">Your private cloud · 100 GB · Powered by AWS S3</div>
+    </div>
+    <div class="lg-body">
+      <div class="lg-tabs">
+        <button class="lg-tab on" onclick="setMode('login',this)">Sign In</button>
+        <button class="lg-tab" onclick="setMode('signup',this)">Create Account</button>
+      </div>
+      <div id="nf" class="f" style="display:none"><label>Full Name</label><input type="text" id="ni" placeholder="Alex Kumar"></div>
+      <div class="f"><label>Email</label><input type="email" id="ei" placeholder="name@example.com" autocomplete="email"></div>
+      <div class="f"><label>Password</label><div class="pw-wrap"><input type="password" id="pi" placeholder="Min. 6 characters" autocomplete="current-password" onkeydown="if(event.key==='Enter')auth()"><button type="button" class="pw-eye" onclick="togglePw()" id="eyeBtn" title="Show/hide password"><svg id="eyeIcon" viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg></button></div></div>
+      <div class="lg-err" id="le"></div>
+      <button class="btn-si" id="sb" onclick="auth()">Sign In</button>
+    </div>
+    <div class="lg-ft">
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="var(--muted)"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2z"/></svg>
+      Files stored in your AWS S3 bucket
+    </div>
+  </div>
+</div>
+
+<!-- ══ APP SHELL ══ -->
+<div id="pgApp">
+
+  <!-- AWS banner -->
+  <div class="banner" id="bnn">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="var(--gold)"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>
+    AWS S3 not configured — files won't be saved.
+    <button class="btn-cfg-open" onclick="openCfg()">Configure AWS Now</button>
+    <button class="banner-x" onclick="this.parentElement.style.display='none'">✕</button>
+  </div>
+
+  <!-- Filter bar (shown when filter icon active) -->
+  <div id="filterBar" style="display:none;padding:10px 22px;border-bottom:1px solid var(--border);background:var(--s1);flex-shrink:0;">
+    <div class="filter-bar">
+      <select class="fsel" id="sortSel" onchange="applyFilters()">
+        <option value="date-desc">Newest first</option>
+        <option value="date-asc">Oldest first</option>
+        <option value="size-desc">Largest first</option>
+        <option value="size-asc">Smallest first</option>
+        <option value="name-asc">Name A→Z</option>
+        <option value="name-desc">Name Z→A</option>
+      </select>
+      <select class="fsel" id="typeSel" onchange="applyFilters()">
+        <option value="all">All types</option>
+        <option value="img">Images only</option>
+        <option value="doc">Documents only</option>
+        <option value="vid">Videos only</option>
+        <option value="zip">Archives only</option>
+      </select>
+      <select class="fsel" id="dateSel" onchange="applyFilters()">
+        <option value="all">Any date</option>
+        <option value="today">Today</option>
+        <option value="week">This week</option>
+        <option value="month">This month</option>
+      </select>
+      <button class="fsel" onclick="clearFilters()" style="cursor:pointer;color:var(--red2)">Clear filters</button>
+    </div>
+  </div>
+
+  <div class="shell">
+    <!-- Sidebar -->
+    <aside class="sb">
+      <div class="sb-logo">
+        <div class="sb-icon"><svg viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"/></svg></div>
+        <div class="sb-wm">ONE<span>FILE</span></div>
+      </div>
+      <nav class="sb-nav">
+        <div class="sb-sec">
+          <button class="ni on" onclick="sec(this,'all')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>My Drive<span class="ni-c" id="ca">0</span></button>
+          <button class="ni" onclick="sec(this,'img')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>Images<span class="ni-c" id="ci">0</span></button>
+          <button class="ni" onclick="sec(this,'doc')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm4 18H6V4h7v5h5v11z"/></svg>Documents<span class="ni-c" id="cd">0</span></button>
+          <button class="ni" onclick="sec(this,'vid')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>Videos<span class="ni-c" id="cv">0</span></button>
+        </div>
+        <div class="sb-sec">
+          <div class="sb-lbl">AWS</div>
+          <button class="ni" onclick="openCfg()"><svg viewBox="0 0 24 24" fill="#f0a500"><path d="M21 3L3 10.53v.98l6.84 2.65L12.48 21h.98L21 3z"/></svg>S3 Config</button>
+          <button class="ni" onclick="load()"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>Refresh</button>
+        </div>
+      </nav>
+      <div class="sb-sto">
+        <div class="st-hd"><span class="st-lb">Storage</span><span class="st-pc" id="spc">0%</span></div>
+        <div class="st-tr"><div class="st-fi" id="sfi" style="width:0%"></div></div>
+        <p class="st-dt"><strong id="sus">0 B</strong> of 100 GB used</p>
+        <button class="btn-upg">↑ Upgrade</button>
+      </div>
+      <div class="sb-usr">
+        <div class="u-av" id="uav">?</div>
+        <div class="u-meta"><div class="u-nm" id="unm">—</div><div class="u-em" id="uem">—</div></div>
+        <button class="btn-lo" onclick="logout()"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg></button>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <div class="main">
+      <div class="topbar">
+        <div class="sw">
+          <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+          <input type="text" placeholder="Search files…" oninput="srch(this.value)">
+        </div>
+        <button class="topbar-icon" onclick="load()" title="Refresh"><svg viewBox="0 0 24 24"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+        <button class="topbar-icon" id="filterBtn" onclick="toggleFilter()" title="Smart filters"><svg viewBox="0 0 24 24"><path d="M10 18h4v-2h-4v2zM3 6v2h18V6H3zm3 7h12v-2H6v2z"/></svg></button>
+        <button class="topbar-icon" onclick="openAnalytics()" title="Storage analytics"><svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg></button>
+        <button class="topbar-icon" onclick="openLog()" title="Activity log"><svg viewBox="0 0 24 24"><path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg></button>
+        <button class="topbar-icon" id="encBtn" onclick="toggleEncryption()" title="E2E Encryption off — click to enable"><svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg></button>
+        <button class="topbar-icon" onclick="toggleTheme()" title="Toggle light/dark mode"><svg id="themeIcon" viewBox="0 0 24 24"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-2.98 0-5.4-2.42-5.4-5.4 0-1.81.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z"/></svg></button>
+        <button class="btn-up2" onclick="openUp()"><svg viewBox="0 0 24 24"><path d="M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z"/></svg>Upload</button>
+      </div>
+      <div class="content">
+        <div class="sec-hd">
+          <span class="sec-ti" id="sti">My Drive</span>
+          <span class="bkt-lb" id="bkl"></span>
+        </div>
+        <div class="fw">
+          <table class="ft">
+            <thead><tr><th style="width:42%">Name</th><th>Size</th><th>Storage</th><th>Modified</th><th style="text-align:right">Actions</th></tr></thead>
+            <tbody id="tb">
+              <tr><td colspan="5"><div class="es">
+                <svg viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"/></svg>
+                <p>Click "Configure AWS Now" in the banner to connect your S3 bucket</p>
+                <button class="btn-up2" onclick="openCfg()" style="margin-top:4px">Configure AWS</button>
+              </div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ CONFIG OVERLAY — lives inside #pgApp ══ -->
+  <div class="ov" id="cfgOv">
+    <div class="mb">
+      <div class="mhd">
+        <span class="mhd-ti">⚡ AWS S3 Configuration</span>
+        <button class="mx" onclick="closeCfg()">✕</button>
+      </div>
+      <div class="cb">
+        <div class="cnote">
+          Enter your AWS credentials. Saved only in your browser's localStorage — sent directly to AWS only.<br><br>
+          <strong>Steps:</strong> Create AWS account → Create S3 bucket → Create IAM user with S3 access → paste keys below.
+        </div>
+        <div class="cgrid">
+          <div class="cf"><label>Access Key ID</label><input type="text" id="ak" placeholder="AKIAIOSFODNN7EXAMPLE" autocomplete="off"></div>
+          <div class="cf"><label>Secret Access Key</label><input type="password" id="sk" placeholder="wJalrXUtn…" autocomplete="new-password"></div>
+        </div>
+        <div class="cgrid">
+          <div class="cf"><label>S3 Bucket Name</label><input type="text" id="bk" placeholder="my-onefile-bucket"></div>
+          <div class="cf"><label>AWS Region</label><input type="text" id="rg" placeholder="us-east-1"></div>
+        </div>
+        <div class="cgrid full">
+          <div class="cf"><label>Folder Prefix (optional)</label><input type="text" id="px" placeholder="onefile/"></div>
+        </div>
+        <div class="cerr" id="ce"></div>
+        <button class="btn-sv" onclick="saveCfg()">Save &amp; Connect to S3</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ UPLOAD OVERLAY — lives inside #pgApp ══ -->
+  <div class="ov" id="upOv">
+    <div class="mb">
+      <div class="mhd">
+        <span class="mhd-ti">Upload to AWS S3</span>
+        <button class="mx" onclick="closeUp()">✕</button>
+      </div>
+      <div class="dz" id="dz" ondragover="event.preventDefault();this.classList.add('on')" ondragleave="this.classList.remove('on')" ondrop="drop(event)" onclick="document.getElementById('fi').click()">
+        <svg viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg>
+        <p class="dz-ti">Drag &amp; drop files here</p>
+        <p class="dz-sb">or click to browse — uploads directly to your S3 bucket</p>
+        <input type="file" id="fi" multiple hidden onchange="addF(this.files)">
+      </div>
+      <div class="qu" id="qu" style="display:none"></div>
+      <div class="pw" id="pw" style="display:none">
+        <div class="pt"><div class="pf" id="pf"></div></div>
+        <div class="pl" id="pl">Uploading…</div>
+      </div>
+      <div class="uft">
+        <div class="uft-note"><svg viewBox="0 0 24 24"><path d="M21 3L3 10.53v.98l6.84 2.65L12.48 21h.98L21 3z"/></svg>Direct upload to AWS S3</div>
+        <div class="uft-btns">
+          <button class="btn-cx" onclick="closeUp()">Cancel</button>
+          <button class="btn-go" id="gb" onclick="doUp()" disabled>Upload to S3</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SHARE MODAL ══ -->
+  <div class="ov" id="shareOv">
+    <div class="mb">
+      <div class="mhd"><span class="mhd-ti">Share file</span><button class="mx" onclick="closeShare()">✕</button></div>
+      <div class="cb">
+        <p style="font-size:13px;color:var(--muted2);margin-bottom:12px;">Choose how long the link stays active:</p>
+        <div class="share-exp">
+          <button class="share-opt on" onclick="setExp(this,3600)">1 hour</button>
+          <button class="share-opt" onclick="setExp(this,86400)">24 hours</button>
+          <button class="share-opt" onclick="setExp(this,604800)">7 days</button>
+          <button class="share-opt" onclick="setExp(this,2592000)">30 days</button>
+        </div>
+        <input class="share-url" id="shareUrl" readonly placeholder="Click Generate to create link…">
+        <div style="display:flex;gap:8px;">
+          <button class="btn-sv" style="flex:1" onclick="genShareLink()">Generate Link</button>
+          <button class="btn-cx" onclick="copyShareLink()">Copy</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ FILE PREVIEW MODAL ══ -->
+  <div class="ov" id="prevOv">
+    <div class="mb mb-wide">
+      <div class="mhd"><span class="mhd-ti" id="prevTitle">Preview</span><button class="mx" onclick="closePrev()">✕</button></div>
+      <div style="padding:14px 22px 22px;">
+        <div class="prev-wrap" id="prevContent"><div class="sp"></div></div>
+        <div style="display:flex;gap:8px;margin-top:12px;">
+          <button class="btn-sv" onclick="dlF(currentPrevKey)">Download</button>
+          <button class="btn-cx" onclick="closePrev()">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ ACTIVITY LOG MODAL ══ -->
+  <div class="ov" id="logOv">
+    <div class="mb">
+      <div class="mhd"><span class="mhd-ti">Activity log</span><button class="mx" onclick="document.getElementById('logOv').classList.remove('on')">✕</button></div>
+      <div class="log-list" id="logList"></div>
+      <div style="padding:12px 14px;border-top:1px solid var(--border);">
+        <button class="btn-cx" onclick="clearLog()" style="font-size:12px;">Clear log</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ ANALYTICS MODAL ══ -->
+  <div class="ov" id="anaOv">
+    <div class="mb">
+      <div class="mhd"><span class="mhd-ti">Storage analytics</span><button class="mx" onclick="document.getElementById('anaOv').classList.remove('on')">✕</button></div>
+      <div class="cb" id="anaBody"></div>
+    </div>
+  </div>
+
+
+  <!-- Toast (inside #pgApp so it's always visible) -->
+  <div class="toast" id="tt"></div>
+</div>
+
+<script>
+// ── State ─────────────────────────────────────
+let CFG = JSON.parse(localStorage.getItem('of_cfg')||'null') || {ak:'',sk:'',bk:'',rg:'us-east-1',px:'onefile/'};
+let S3  = null;
+let ALL = [], Q = [], CUR = 'all', MODE = 'login';
+let ENC = false, ENC_KEY = null;
+let SHARE_KEY = null, SHARE_EXP = 3600;
+let currentPrevKey = null;
+let ACT_LOG = JSON.parse(localStorage.getItem('of_log')||'[]');
+let SORT = 'date-desc', FILTER_TYPE = 'all', FILTER_DATE = 'all';
+
+// ── Boot ──────────────────────────────────────
+window.onload = function() {
+  fillCfg();
+  if (CFG.ak && CFG.sk && CFG.bk) S3 = {...CFG};
+  // Pre-fill last used email
+  const last=localStorage.getItem('of_last_email')||'';
+  if(last){
+    const el=document.getElementById('ei');
+    if(el){el.value=last;el.style.borderColor='var(--green)';}
+  }
+};
+
+function togglePw(){
+  const inp=document.getElementById('pi');
+  const icon=document.getElementById('eyeIcon');
+  if(inp.type==='password'){
+    inp.type='text';
+    icon.innerHTML='<path d="M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46C3.08 8.3 1.78 10.02 1 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L19.73 22 21 20.73 3.27 3 2 4.27zM7.53 9.8l1.55 1.55c-.05.21-.08.43-.08.65 0 1.66 1.34 3 3 3 .22 0 .44-.03.65-.08l1.55 1.55c-.67.33-1.41.53-2.2.53-2.76 0-5-2.24-5-5 0-.79.2-1.53.53-2.2zm4.31-.78l3.15 3.15.02-.16c0-1.66-1.34-3-3-3l-.17.01z"/>';
+  } else {
+    inp.type='password';
+    icon.innerHTML='<path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>';
+  }
+}
+
+// ── Auth — strict email + password + localStorage user storage ──
+
+function getUsers(){ return JSON.parse(localStorage.getItem('of_users')||'{}'); }
+function saveUsers(u){ localStorage.setItem('of_users', JSON.stringify(u)); }
+
+async function hashPw(pw){
+  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('onefile_v1_'+pw));
+  return [...new Uint8Array(buf)].map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+
+function validEmail(em){
+  return /^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/.test(em.trim());
+}
+
+function showErr(msg){
+  const er=document.getElementById('le');
+  if(!msg){er.style.display='none';er.textContent='';return;}
+  er.textContent=msg;er.style.display='block';
+}
+
+function markField(id,ok){
+  const el=document.getElementById(id);
+  el.style.borderColor=ok?'var(--green)':'var(--red2)';
+}
+
+function setMode(m,btn){
+  MODE=m;
+  document.querySelectorAll('.lg-tab').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  document.getElementById('nf').style.display=m==='signup'?'block':'none';
+  document.getElementById('sb').textContent=m==='login'?'Sign In':'Create Account';
+  showErr('');
+  document.getElementById('ei').value='';
+  document.getElementById('pi').value='';
+  document.getElementById('ni').value='';
+  document.getElementById('ei').style.borderColor='';
+  document.getElementById('pi').style.borderColor='';
+}
+
+// Live green/red border as user types email
+document.addEventListener('DOMContentLoaded',function(){
+  const emailEl=document.getElementById('ei');
+  if(!emailEl)return;
+  emailEl.addEventListener('input',function(){
+    const v=this.value.trim();
+    if(!v){this.style.borderColor='';showErr('');return;}
+    this.style.borderColor=validEmail(v)?'var(--green)':'var(--red2)';
+    if(v&&!validEmail(v))showErr('Enter a valid email like name@example.com');
+    else showErr('');
+  });
+  // Pre-fill last used email
+  const last=localStorage.getItem('of_last_email')||'';
+  if(last){emailEl.value=last;emailEl.style.borderColor='var(--green)';}
+});
+
+async function auth(){
+  const em=document.getElementById('ei').value.trim();
+  const pw=document.getElementById('pi').value;
+  const nm=document.getElementById('ni').value.trim();
+  const btn=document.getElementById('sb');
+
+  // Email validation
+  if(!em){showErr('Email address is required.');markField('ei',false);return;}
+  if(!validEmail(em)){showErr('Invalid email — must be in format name@domain.com');markField('ei',false);return;}
+  markField('ei',true);
+
+  // Password validation
+  if(!pw){showErr('Password is required.');markField('pi',false);return;}
+  if(pw.length<6){showErr('Password must be at least 6 characters.');markField('pi',false);return;}
+
+  // Name for signup
+  if(MODE==='signup'&&!nm){showErr('Please enter your full name.');return;}
+
+  showErr('');
+  btn.textContent='Please wait…';btn.disabled=true;
+
+  const hash=await hashPw(pw);
+  const users=getUsers();
+
+  if(MODE==='signup'){
+    if(users[em.toLowerCase()]){
+      showErr('This email is already registered. Sign in instead.');
+      markField('ei',false);btn.textContent='Create Account';btn.disabled=false;return;
+    }
+    users[em.toLowerCase()]={name:nm,pwHash:hash,createdAt:new Date().toISOString()};
+    saveUsers(users);
+    enterApp(nm,em);
+    btn.textContent='Create Account';btn.disabled=false;
+  } else {
+    const user=users[em.toLowerCase()];
+    if(!user){
+      showErr('No account found for this email. Create an account first.');
+      markField('ei',false);btn.textContent='Sign In';btn.disabled=false;return;
+    }
+    if(user.pwHash!==hash){
+      showErr('Incorrect password. Please try again.');
+      markField('pi',false);
+      document.getElementById('pi').value='';
+      const card=document.querySelector('.lg-card');
+      card.style.animation='shake .4s ease';
+      setTimeout(()=>card.style.animation='',500);
+      btn.textContent='Sign In';btn.disabled=false;return;
+    }
+    enterApp(user.name,em);
+    btn.textContent='Sign In';btn.disabled=false;
+  }
+}
+
+function enterApp(name,email){
+  document.getElementById('uav').textContent=name.charAt(0).toUpperCase();
+  document.getElementById('unm').textContent=name;
+  document.getElementById('uem').textContent=email;
+  document.getElementById('pgLogin').classList.remove('on');
+  document.getElementById('pgApp').classList.add('on');
+  localStorage.setItem('of_last_email',email);
+  if(S3){document.getElementById('bnn').style.display='none';load();}
+  else{toast('Signed in! Click "Configure AWS Now" to connect S3.','in');}
+}
+
+function logout(){
+  ALL=[];Q=[];
+  document.getElementById('pgApp').classList.remove('on');
+  document.getElementById('pgLogin').classList.add('on');
+  const last=localStorage.getItem('of_last_email')||'';
+  const emailEl=document.getElementById('ei');
+  emailEl.value=last;
+  emailEl.style.borderColor=last?'var(--green)':'';
+  document.getElementById('pi').value='';
+  document.getElementById('pi').style.borderColor='';
+  showErr('');
+  toast('Signed out','ok');
+}
+
+// ── Config Modal ──────────────────────────────
+function openCfg() {
+  fillCfg();
+  document.getElementById('ce').style.display='none';
+  document.getElementById('cfgOv').classList.add('on');
+}
+function closeCfg() { document.getElementById('cfgOv').classList.remove('on'); }
+
+function fillCfg() {
+  document.getElementById('ak').value = CFG.ak||'';
+  document.getElementById('sk').value = CFG.sk||'';
+  document.getElementById('bk').value = CFG.bk||'';
+  document.getElementById('rg').value = CFG.rg||'us-east-1';
+  document.getElementById('px').value = CFG.px||'onefile/';
+}
+
+function saveCfg() {
+  const ak=document.getElementById('ak').value.trim();
+  const sk=document.getElementById('sk').value.trim();
+  const bk=document.getElementById('bk').value.trim();
+  const rg=document.getElementById('rg').value.trim()||'us-east-1';
+  const px=document.getElementById('px').value.trim();
+  const er=document.getElementById('ce');
+  if(!ak||!sk||!bk){er.textContent='Access Key, Secret Key and Bucket Name are required.';er.style.display='block';return;}
+  CFG={ak,sk,bk,rg,px};
+  localStorage.setItem('of_cfg',JSON.stringify(CFG));
+  S3={...CFG};
+  document.getElementById('bnn').style.display='none';
+  closeCfg();
+  toast('AWS connected! Loading files…','ok');
+  load();
+}
+
+// Backdrop click closes modals
+document.getElementById('cfgOv').addEventListener('click',function(e){if(e.target===this)closeCfg();});
+document.getElementById('upOv').addEventListener('click',function(e){if(e.target===this)closeUp();});
+
+// ── AWS Signature V4 ──────────────────────────
+async function h256s(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
+async function h256b(b){const h=await crypto.subtle.digest('SHA-256',b);return [...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('');}
+async function hmac(k,m){const key=k instanceof Uint8Array?k:new TextEncoder().encode(k);const ck=await crypto.subtle.importKey('raw',key,{name:'HMAC',hash:'SHA-256'},false,['sign']);return new Uint8Array(await crypto.subtle.sign('HMAC',ck,new TextEncoder().encode(m)));}
+async function skey(sk,d,r,s){return hmac(await hmac(await hmac(await hmac('AWS4'+sk,d),r),s),'aws4_request');}
+function dt(){return new Date().toISOString().replace(/[:\-]|\.\d{3}/g,'').slice(0,15)+'Z';}
+
+const E='e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
+
+async function sign(method,key,xh={},ph=E){
+  const host=`${S3.bk}.s3.${S3.rg}.amazonaws.com`;
+  const d=dt(), ds=d.slice(0,8);
+  const path='/'+key.split('/').map(encodeURIComponent).join('/');
+  const hdrs={host,'x-amz-date':d,'x-amz-content-sha256':ph,...xh};
+  const ks=Object.keys(hdrs).sort();
+  const ch=ks.map(k=>`${k}:${hdrs[k]}\n`).join('');
+  const sh=ks.join(';');
+  const cr=[method,path,'',ch,sh,ph].join('\n');
+  const sc=`${ds}/${S3.rg}/s3/aws4_request`;
+  const sts=['AWS4-HMAC-SHA256',d,sc,await h256s(cr)].join('\n');
+  const sig=[...await hmac(await skey(S3.sk,ds,S3.rg,'s3'),sts)].map(x=>x.toString(16).padStart(2,'0')).join('');
+  const auth=`AWS4-HMAC-SHA256 Credential=${S3.ak}/${sc}, SignedHeaders=${sh}, Signature=${sig}`;
+  const out={...hdrs,Authorization:auth}; delete out.host;
+  return {headers:out,url:`https://${host}${path}`};
+}
+
+// ── S3 List ───────────────────────────────────
+async function load() {
+  if(!S3){openCfg();return;}
+  document.getElementById('tb').innerHTML=`<tr><td colspan="5"><div class="ls"><div class="sp"></div><p>Loading from s3://${S3.bk}…</p></div></td></tr>`;
+  document.getElementById('bkl').textContent=`s3://${S3.bk}/${S3.px||''}`;
+  try{
+    const host=`${S3.bk}.s3.${S3.rg}.amazonaws.com`;
+    const d=dt(),ds=d.slice(0,8);
+    const qs='list-type=2'+(S3.px?'&prefix='+encodeURIComponent(S3.px):'');
+    const hdrs={host,'x-amz-date':d,'x-amz-content-sha256':E};
+    const ks=Object.keys(hdrs).sort();
+    const ch=ks.map(k=>`${k}:${hdrs[k]}\n`).join(''),sh=ks.join(';');
+    const cr=['GET','/',qs,ch,sh,E].join('\n');
+    const sc=`${ds}/${S3.rg}/s3/aws4_request`;
+    const sts=['AWS4-HMAC-SHA256',d,sc,await h256s(cr)].join('\n');
+    const sig=[...await hmac(await skey(S3.sk,ds,S3.rg,'s3'),sts)].map(x=>x.toString(16).padStart(2,'0')).join('');
+    const auth=`AWS4-HMAC-SHA256 Credential=${S3.ak}/${sc}, SignedHeaders=${sh}, Signature=${sig}`;
+    const fh={...hdrs,Authorization:auth};delete fh.host;
+    const res=await fetch(`https://${host}/?${qs}`,{headers:fh});
+    if(!res.ok) throw new Error(`S3 ${res.status}: ${res.statusText} — Check credentials & CORS policy on your bucket.`);
+    const xml=await res.text();
+    ALL=parseXML(xml);
+    counts();storage();render(filt());
+    toast(`Loaded ${ALL.length} file(s) from S3`,'ok');
+  }catch(e){
+    document.getElementById('tb').innerHTML=`<tr><td colspan="5"><div class="es"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg><p style="color:var(--red2)">${e.message}</p><button class="btn-up2" onclick="openCfg()" style="margin-top:8px">Fix AWS Config</button></div></td></tr>`;
+    toast('S3 error — check config','er');
+  }
+}
+
+function parseXML(xml){
+  const doc=new DOMParser().parseFromString(xml,'text/xml');
+  return [...doc.querySelectorAll('Contents')].map(c=>({
+    key:c.querySelector('Key')?.textContent||'',
+    size:parseInt(c.querySelector('Size')?.textContent||'0'),
+    date:c.querySelector('LastModified')?.textContent||''
+  })).filter(f=>!f.key.endsWith('/'));
+}
+
+// ── Upload ────────────────────────────────────
+async function s3Put(file){
+  const key=(S3.px||'')+file.name;
+  const buf=await file.arrayBuffer();
+  const ph=await h256b(buf);
+  const ct=file.type||'application/octet-stream';
+  const {headers,url}=await sign('PUT',key,{'content-type':ct,'x-amz-server-side-encryption':'AES256'},ph);
+  return new Promise((res,rej)=>{
+    const x=new XMLHttpRequest();
+    x.open('PUT',url);
+    Object.entries(headers).forEach(([k,v])=>x.setRequestHeader(k,v));
+    x.upload.onprogress=e=>{if(e.lengthComputable){document.getElementById('pf').style.width=Math.round(e.loaded/e.total*100)+'%';document.getElementById('pl').textContent=`${file.name} — ${Math.round(e.loaded/e.total*100)}%`;}};
+    x.onload=()=>x.status===200?res():rej(new Error(`${x.status}: ${x.responseText.slice(0,200)}`));
+    x.onerror=()=>rej(new Error('Network error'));
+    x.send(buf);
+  });
+}
+
+async function s3Del(key){
+  const {headers,url}=await sign('DELETE',key);
+  let r;
+  try { r=await fetch(url,{method:'DELETE',headers}); }
+  catch(e){ throw new Error('Network error — check CORS policy on your S3 bucket'); }
+  // S3 returns 204 on success, 200 is also acceptable, 404 means already gone (treat as success)
+  if(r.status===204||r.status===200||r.status===404) return;
+  // Any other status: try to read the XML error body from S3
+  let errMsg=`S3 returned ${r.status}`;
+  try{
+    const txt=await r.text();
+    const doc=new DOMParser().parseFromString(txt,'text/xml');
+    const code=doc.querySelector('Code')?.textContent;
+    const msg=doc.querySelector('Message')?.textContent;
+    if(code==='AccessDenied') errMsg='Access Denied — make sure your IAM user has s3:DeleteObject permission';
+    else if(code==='NoSuchKey') return; // already deleted, treat as success
+    else if(msg) errMsg=msg;
+  }catch(_){}
+  throw new Error(errMsg);
+}
+
+async function s3URL(key){
+  const host=`${S3.bk}.s3.${S3.rg}.amazonaws.com`;
+  const d=dt(),ds=d.slice(0,8);
+  const path='/'+key.split('/').map(encodeURIComponent).join('/');
+  const sc=`${ds}/${S3.rg}/s3/aws4_request`;
+  const cred=`${S3.ak}/${sc}`;
+  const qs=`X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=${encodeURIComponent(cred)}&X-Amz-Date=${d}&X-Amz-Expires=900&X-Amz-SignedHeaders=host`;
+  const cr=['GET',path,qs,`host:${host}\n`,'host','UNSIGNED-PAYLOAD'].join('\n');
+  const sts=['AWS4-HMAC-SHA256',d,sc,await h256s(cr)].join('\n');
+  const sig=[...await hmac(await skey(S3.sk,ds,S3.rg,'s3'),sts)].map(x=>x.toString(16).padStart(2,'0')).join('');
+  return `https://${host}${path}?${qs}&X-Amz-Signature=${sig}`;
+}
+
+// ── Upload Modal ──────────────────────────────
+function openUp(){if(!S3){openCfg();return;}Q=[];document.getElementById('qu').style.display='none';document.getElementById('pw').style.display='none';document.getElementById('gb').disabled=true;document.getElementById('gb').textContent='Upload to S3';document.getElementById('upOv').classList.add('on');}
+function closeUp(){document.getElementById('upOv').classList.remove('on');}
+function drop(e){e.preventDefault();document.getElementById('dz').classList.remove('on');addF(e.dataTransfer.files);}
+function addF(fl){Array.from(fl).forEach(f=>{if(!Q.find(q=>q.name===f.name))Q.push(f);});renderQ();}
+function renderQ(){
+  const el=document.getElementById('qu'),btn=document.getElementById('gb');
+  if(!Q.length){el.style.display='none';btn.disabled=true;return;}
+  el.style.display='block';btn.disabled=false;
+  el.innerHTML=Q.map((f,i)=>`<div class="qi" id="qi${i}"><svg width="13" height="13" viewBox="0 0 24 24" fill="#555"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6z"/></svg><span class="qi-n">${f.name}</span><span class="qi-sz">${fmtB(f.size)}</span><span class="qi-st" id="qs${i}">—</span></div>`).join('');
+}
+async function doUp(){
+  if(!Q.length)return;
+  const btn=document.getElementById('gb');
+  btn.disabled=true;btn.textContent=ENC?'Encrypting & uploading…':'Uploading…';
+  document.querySelector('#upOv .btn-cx').disabled=true;
+  document.getElementById('pw').style.display='block';
+  let done=0;
+  for(let i=0;i<Q.length;i++){
+    const f=Q[i],st=document.getElementById('qs'+i);
+    if(st){st.style.color='var(--gold)';st.textContent=ENC?'🔒':'↑';}
+    try{
+      let fileToUp=f;
+      if(ENC&&ENC_KEY){
+        if(st)st.textContent='enc…';
+        const ab=await f.arrayBuffer();
+        const iv=crypto.getRandomValues(new Uint8Array(12));
+        const enc=await crypto.subtle.encrypt({name:'AES-GCM',iv},ENC_KEY,ab);
+        const combined=new Uint8Array(12+enc.byteLength);
+        combined.set(iv,0);combined.set(new Uint8Array(enc),12);
+        fileToUp=new File([combined],f.name+'.enc',{type:'application/octet-stream'});
+      }
+      await s3Put(fileToUp);
+      if(st){st.style.color='var(--green)';st.textContent='✓';}
+      addLog('up',f.name,'Uploaded'+(ENC?' (encrypted)':''));
+      done++;
+    }
+    catch(e){if(st){st.style.color='var(--red2)';st.textContent='✗';}toast('Failed: '+f.name+' — '+e.message,'er');}
+  }
+  btn.textContent='Done ✓';
+  document.querySelector('#upOv .btn-cx').disabled=false;
+  if(done>0){toast(`${done} file(s) uploaded${ENC?' (encrypted)':''}!`,'ok');setTimeout(()=>{closeUp();load();},900);}
+  Q=[];document.getElementById('fi').value='';
+}
+
+// ── File actions ──────────────────────────────
+async function dlF(key){toast('Generating link…','in');const url=await s3URL(key).catch(e=>{toast(e.message,'er');return null;});if(!url)return;const a=document.createElement('a');a.href=url;a.download=key.split('/').pop();a.target='_blank';document.body.appendChild(a);a.click();document.body.removeChild(a);toast('Download started','ok');addLog('dl',key.split('/').pop(),'Downloaded');}
+async function cpL(key){const url=await s3URL(key).catch(e=>{toast(e.message,'er');return null;});if(!url)return;await navigator.clipboard.writeText(url).catch(()=>{});toast('Presigned link copied! (15 min)','ok');}
+async function delF(key,btn){
+  // Use custom confirm instead of window.confirm() — works on file:// and all browsers
+  const fname=key.split('/').pop();
+  const confirmed=await customConfirm(`Delete "${fname}" from S3? This cannot be undone.`);
+  if(!confirmed) return;
+  btn.disabled=true;
+  try{
+    await s3Del(key);
+    ALL=ALL.filter(f=>f.key!==key);
+    counts();storage();render(filt());
+    toast('File deleted from S3','ok');addLog('del',key.split('/').pop(),'Deleted from S3');
+  }catch(e){
+    toast('Delete failed: '+e.message,'er');
+    btn.disabled=false;
+  }
+}
+
+function customConfirm(msg){
+  return new Promise(resolve=>{
+    // Remove any existing confirm dialog
+    const old=document.getElementById('_cdlg');
+    if(old) old.remove();
+    const d=document.createElement('div');
+    d.id='_cdlg';
+    d.style.cssText='position:absolute;inset:0;z-index:9999;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;padding:20px;';
+    d.innerHTML=`<div style="background:#1a1a1a;border:1px solid rgba(255,255,255,.13);border-radius:14px;padding:28px 28px 22px;max-width:380px;width:100%;text-align:center;">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="#e74c3c" style="margin-bottom:14px"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+      <p style="font-size:14px;color:#f0ede8;margin-bottom:8px;font-weight:500;">Delete file?</p>
+      <p style="font-size:13px;color:#888;margin-bottom:22px;line-height:1.5;">${msg}</p>
+      <div style="display:flex;gap:10px;justify-content:center;">
+        <button id="_cno"  style="padding:9px 24px;background:#222;border:1px solid rgba(255,255,255,.12);border-radius:8px;color:#999;font-family:inherit;font-size:13px;font-weight:500;cursor:pointer;">Cancel</button>
+        <button id="_cyes" style="padding:9px 24px;background:#c0392b;border:none;border-radius:8px;color:white;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;">Delete</button>
+      </div>
+    </div>`;
+    document.getElementById('pgApp').appendChild(d);
+    document.getElementById('_cyes').onclick=()=>{d.remove();resolve(true);};
+    document.getElementById('_cno').onclick=()=>{d.remove();resolve(false);};
+    d.onclick=e=>{if(e.target===d){d.remove();resolve(false);}};
+  });
+}
+
+// ── Render ────────────────────────────────────
+const IMG=['jpg','jpeg','png','gif','webp','svg','bmp'],DOC=['pdf','doc','docx','xls','xlsx','ppt','pptx','txt','csv','md','json'],VID=['mp4','mov','avi','mkv','webm'];
+function filt(){return ALL.filter(f=>{const e=f.key.split('.').pop().toLowerCase();if(CUR==='img')return IMG.includes(e);if(CUR==='doc')return DOC.includes(e);if(CUR==='vid')return VID.includes(e);return true;});}
+function sec(btn,s){document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));btn.classList.add('on');CUR=s;const t={all:'My Drive',img:'Images',doc:'Documents',vid:'Videos'};document.getElementById('sti').textContent=t[s]||'My Drive';render(filt());}
+function srch(q){render(filt().filter(f=>f.key.toLowerCase().includes(q.toLowerCase())));}
+function counts(){document.getElementById('ca').textContent=ALL.length;document.getElementById('ci').textContent=ALL.filter(f=>IMG.includes(f.key.split('.').pop().toLowerCase())).length;document.getElementById('cd').textContent=ALL.filter(f=>DOC.includes(f.key.split('.').pop().toLowerCase())).length;document.getElementById('cv').textContent=ALL.filter(f=>VID.includes(f.key.split('.').pop().toLowerCase())).length;}
+function storage(){const u=ALL.reduce((s,f)=>s+f.size,0),p=Math.min(u/(100*1024**3)*100,100);document.getElementById('sfi').style.width=p.toFixed(1)+'%';document.getElementById('spc').textContent=Math.round(p)+'%';document.getElementById('sus').textContent=fmtB(u);}
+function render(files){
+  const tb=document.getElementById('tb');
+  if(!files.length){tb.innerHTML=`<tr><td colspan="5"><div class="es"><svg viewBox="0 0 24 24"><path d="M20 6h-8l-2-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 12H4V6h5.17l2 2H20v10z"/></svg><p>No files yet — upload something!</p></div></td></tr>`;return;}
+  tb.innerHTML=files.map(f=>{
+    const n=f.key.split('/').pop(),e=n.split('.').pop().toLowerCase(),st=fst(e),k=f.key.replace(/'/g,"\\'");
+    const canPrev=['jpg','jpeg','png','gif','webp','svg','pdf','mp4','mov','txt','md','js','json','py','csv','html'].includes(e);
+    const encMark=ENC?'<span class="enc-badge" style="margin-left:6px">🔒 enc</span>':'';
+    return `<tr><td><div class="fnc"><div class="fi" style="background:${st.bg}"><svg viewBox="0 0 24 24" fill="${st.c}"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm4 18H6V4h7v5h5v11z"/></svg></div><div><div class="fn" style="display:flex;align-items:center">${n}${encMark}</div>${f.key!==n?`<div class="fp">${f.key}</div>`:''}</div></div></td><td><span class="fsz">${fmtB(f.size)}</span></td><td><span class="s3b">⬡ S3</span></td><td><span class="fdt">${fmtD(f.date)}</span></td><td><div class="ra">${canPrev?`<button class="ab" onclick="openPrev('${k}')" title="Preview"><svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg></button>`:''}<button class="ab" onclick="openShare('${k}')" title="Share"><svg viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/></svg></button><button class="ab" onclick="dlF('${k}')" title="Download"><svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg></button><button class="ab del" onclick="delF('${k}',this)" title="Delete"><svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg></button></div></td></tr>`;
+  }).join('');
+}
+
+// ── Helpers ───────────────────────────────────
+function fst(e){const m={pdf:{c:'#e74c3c',bg:'#2a1a1a'},docx:{c:'#7b8fff',bg:'#1a1a2a'},doc:{c:'#7b8fff',bg:'#1a1a2a'},xlsx:{c:'#27c27a',bg:'#1a2a1a'},xls:{c:'#27c27a',bg:'#1a2a1a'},csv:{c:'#27c27a',bg:'#1a2a1a'},jpg:{c:'#c27af0',bg:'#221a2a'},jpeg:{c:'#c27af0',bg:'#221a2a'},png:{c:'#c27af0',bg:'#221a2a'},gif:{c:'#c27af0',bg:'#221a2a'},webp:{c:'#c27af0',bg:'#221a2a'},svg:{c:'#f0a500',bg:'#2a1e00'},mp4:{c:'#e67e22',bg:'#2a1e10'},mov:{c:'#e67e22',bg:'#2a1e10'},zip:{c:'#f0a500',bg:'#2a2000'},json:{c:'#f0a500',bg:'#2a1e00'},py:{c:'#3b9ddd',bg:'#1a2030'},js:{c:'#f0c060',bg:'#2a2000'},sql:{c:'#27c27a',bg:'#1a2a22'}};return m[e]||{c:'#888',bg:'#222'};}
+function fmtB(b){if(!b)return'0 B';if(b<1024)return b+' B';if(b<1024**2)return(b/1024).toFixed(1)+' KB';if(b<1024**3)return(b/1024**2).toFixed(1)+' MB';return(b/1024**3).toFixed(2)+' GB';}
+function fmtD(i){if(!i)return'—';const d=new Date(i),n=new Date(),df=n-d;if(df<86400000)return'Today';if(df<172800000)return'Yesterday';return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});}
+let tt;
+function toast(m,t){const e=document.getElementById('tt');e.textContent=m;e.className=`toast on ${t}`;clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),3500);}
+
+// ── THEME TOGGLE ──────────────────────────────
+function toggleTheme(){
+  const body=document.body;
+  const isLight=body.classList.toggle('light');
+  localStorage.setItem('of_theme',isLight?'light':'dark');
+  const icon=document.getElementById('themeIcon');
+  icon.innerHTML=isLight
+    ?'<path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2v-2H2v2zm18 0h2v-2h-2v2zm-9-9V2h-2v2h2zm0 18v-2h-2v2h2zm-8.24-3.17l1.42 1.41 1.41-1.41-1.41-1.41-1.42 1.41zm16.97 0l-1.41-1.41-1.41 1.41 1.41 1.41 1.41-1.41zm-16.97-11.66l1.41 1.41 1.42-1.41-1.42-1.41-1.41 1.41zm16.97 0l-1.41-1.41-1.41 1.41 1.41 1.41 1.41-1.41z"/>'
+    :'<path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-2.98 0-5.4-2.42-5.4-5.4 0-1.81.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z"/>';
+}
+
+// ── SMART FILTERS ─────────────────────────────
+function toggleFilter(){
+  const bar=document.getElementById('filterBar');
+  const btn=document.getElementById('filterBtn');
+  const open=bar.style.display==='none';
+  bar.style.display=open?'flex':'none';
+  btn.classList.toggle('active',open);
+}
+function applyFilters(){
+  SORT=document.getElementById('sortSel').value;
+  FILTER_TYPE=document.getElementById('typeSel').value;
+  FILTER_DATE=document.getElementById('dateSel').value;
+  render(filt());
+}
+function clearFilters(){
+  document.getElementById('sortSel').value='date-desc';
+  document.getElementById('typeSel').value='all';
+  document.getElementById('dateSel').value='all';
+  SORT='date-desc';FILTER_TYPE='all';FILTER_DATE='all';
+  render(filt());
+}
+
+// ── Override filt() to include sort + date filters ──
+const _origFilt = filt;
+filt = function(){
+  let files = ALL.filter(f=>{
+    const e=f.key.split('.').pop().toLowerCase();
+    const typeOk = FILTER_TYPE==='all'||(FILTER_TYPE==='img'&&IMG.includes(e))||(FILTER_TYPE==='doc'&&DOC.includes(e))||(FILTER_TYPE==='vid'&&VID.includes(e))||(FILTER_TYPE==='zip'&&['zip','rar','tar','gz','7z'].includes(e));
+    if(!typeOk)return false;
+    if(CUR==='img'&&!IMG.includes(e))return false;
+    if(CUR==='doc'&&!DOC.includes(e))return false;
+    if(CUR==='vid'&&!VID.includes(e))return false;
+    if(FILTER_DATE!=='all'){
+      const d=new Date(f.date),now=new Date();
+      if(FILTER_DATE==='today'&&now-d>86400000)return false;
+      if(FILTER_DATE==='week'&&now-d>604800000)return false;
+      if(FILTER_DATE==='month'&&now-d>2592000000)return false;
+    }
+    return true;
+  });
+  files.sort((a,b)=>{
+    if(SORT==='date-desc')return new Date(b.date)-new Date(a.date);
+    if(SORT==='date-asc')return new Date(a.date)-new Date(b.date);
+    if(SORT==='size-desc')return b.size-a.size;
+    if(SORT==='size-asc')return a.size-b.size;
+    if(SORT==='name-asc')return a.key.localeCompare(b.key);
+    if(SORT==='name-desc')return b.key.localeCompare(a.key);
+    return 0;
+  });
+  return files;
+};
+
+// ── SHARE WITH EXPIRY ─────────────────────────
+function openShare(key){
+  SHARE_KEY=key;
+  document.getElementById('shareUrl').value='';
+  document.getElementById('shareOv').classList.add('on');
+}
+function closeShare(){document.getElementById('shareOv').classList.remove('on');}
+function setExp(btn,sec){
+  document.querySelectorAll('.share-opt').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');SHARE_EXP=sec;
+}
+async function genShareLink(){
+  if(!SHARE_KEY||!S3){toast('Configure AWS first','er');return;}
+  toast('Generating link…','in');
+  try{
+    const url=await s3URLExp(SHARE_KEY,SHARE_EXP);
+    document.getElementById('shareUrl').value=url;
+    addLog('sh',SHARE_KEY.split('/').pop(),'Shared ('+fmtExp(SHARE_EXP)+')');
+    toast('Link ready!','ok');
+  }catch(e){toast(e.message,'er');}
+}
+async function copyShareLink(){
+  const url=document.getElementById('shareUrl').value;
+  if(!url){await genShareLink();return;}
+  await navigator.clipboard.writeText(url).catch(()=>{});
+  toast('Link copied to clipboard!','ok');
+}
+function fmtExp(s){if(s<7200)return'1 hour';if(s<172800)return'24 hours';if(s<1209600)return'7 days';return'30 days';}
+
+async function s3URLExp(key,expires){
+  const host=`${S3.bk}.s3.${S3.rg}.amazonaws.com`;
+  const d=dt(),ds=d.slice(0,8);
+  const path='/'+key.split('/').map(encodeURIComponent).join('/');
+  const sc=`${ds}/${S3.rg}/s3/aws4_request`;
+  const cred=`${S3.ak}/${sc}`;
+  const qs=`X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=${encodeURIComponent(cred)}&X-Amz-Date=${d}&X-Amz-Expires=${expires}&X-Amz-SignedHeaders=host`;
+  const cr=['GET',path,qs,`host:${host}\n`,'host','UNSIGNED-PAYLOAD'].join('\n');
+  const sts=['AWS4-HMAC-SHA256',d,sc,await h256s(cr)].join('\n');
+  const sig=[...await hmac(await skey(S3.sk,ds,S3.rg,'s3'),sts)].map(x=>x.toString(16).padStart(2,'0')).join('');
+  return `https://${host}${path}?${qs}&X-Amz-Signature=${sig}`;
+}
+
+// ── FILE PREVIEW ──────────────────────────────
+async function openPrev(key){
+  currentPrevKey=key;
+  const name=key.split('/').pop();
+  const ext=name.split('.').pop().toLowerCase();
+  document.getElementById('prevTitle').textContent='Preview — '+name;
+  document.getElementById('prevContent').innerHTML='<div class="sp"></div>';
+  document.getElementById('prevOv').classList.add('on');
+  try{
+    const url=await s3URLExp(key,900);
+    const pw=document.getElementById('prevContent');
+    const imgExts=['jpg','jpeg','png','gif','webp','svg','bmp'];
+    const vidExts=['mp4','mov','webm','ogg'];
+    const txtExts=['txt','md','js','json','py','csv','html','css','xml','sh','log'];
+    if(imgExts.includes(ext)){
+      pw.innerHTML=`<img src="${url}" alt="${name}">`;
+    } else if(ext==='pdf'){
+      pw.innerHTML=`<iframe src="${url}#toolbar=0"></iframe>`;
+    } else if(vidExts.includes(ext)){
+      pw.innerHTML=`<video controls src="${url}"></video>`;
+    } else if(txtExts.includes(ext)){
+      const res=await fetch(url);
+      const text=await res.text();
+      pw.innerHTML=`<pre>${text.slice(0,5000)+(text.length>5000?'\n…(truncated)':'')}</pre>`;
+    } else {
+      pw.innerHTML=`<p style="color:var(--muted);padding:20px">No preview available for .${ext} files</p>`;
+    }
+  }catch(e){
+    document.getElementById('prevContent').innerHTML=`<p style="color:var(--red2);padding:20px">Failed to load preview: ${e.message}</p>`;
+  }
+}
+function closePrev(){
+  document.getElementById('prevOv').classList.remove('on');
+  document.getElementById('prevContent').innerHTML='';
+}
+
+// ── ACTIVITY LOG ──────────────────────────────
+function addLog(type,name,action){
+  ACT_LOG.unshift({type,name,action,time:new Date().toISOString()});
+  if(ACT_LOG.length>100)ACT_LOG=ACT_LOG.slice(0,100);
+  localStorage.setItem('of_log',JSON.stringify(ACT_LOG));
+}
+function openLog(){
+  renderLog();
+  document.getElementById('logOv').classList.add('on');
+}
+function renderLog(){
+  const el=document.getElementById('logList');
+  if(!ACT_LOG.length){el.innerHTML='<div style="padding:30px;text-align:center;color:var(--muted);font-size:13px;">No activity yet</div>';return;}
+  el.innerHTML=ACT_LOG.map(a=>`
+    <div class="log-item">
+      <div class="log-dot ${a.type}"></div>
+      <div class="log-body">
+        <div class="log-fn">${a.name}</div>
+        <div class="log-meta">${a.action} &nbsp;·&nbsp; ${fmtD(a.time)} ${new Date(a.time).toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'})}</div>
+      </div>
+    </div>`).join('');
+}
+function clearLog(){
+  ACT_LOG=[];localStorage.removeItem('of_log');
+  renderLog();toast('Activity log cleared','ok');
+}
+
+// ── STORAGE ANALYTICS ─────────────────────────
+function openAnalytics(){
+  const body=document.getElementById('anaBody');
+  const total=ALL.reduce((s,f)=>s+f.size,0);
+  const counts_={img:0,doc:0,vid:0,other:0};
+  const sizes_={img:0,doc:0,vid:0,other:0};
+  ALL.forEach(f=>{
+    const e=f.key.split('.').pop().toLowerCase();
+    const cat=IMG.includes(e)?'img':DOC.includes(e)?'doc':VID.includes(e)?'vid':'other';
+    counts_[cat]++;sizes_[cat]+=f.size;
+  });
+  const top5=[...ALL].sort((a,b)=>b.size-a.size).slice(0,5);
+  const pct=(v)=>total?Math.round(v/total*100):0;
+  const COLORS={img:'#c27af0',doc:'#e74c3c',vid:'#e67e22',other:'#888'};
+  body.innerHTML=`
+    <div class="ana-grid">
+      <div class="ana-card"><div class="ana-val">${ALL.length}</div><div class="ana-lbl">Total files</div></div>
+      <div class="ana-card"><div class="ana-val">${fmtB(total)}</div><div class="ana-lbl">Total size</div></div>
+      <div class="ana-card"><div class="ana-val">${Math.round(total/(100*1024**3)*100)}%</div><div class="ana-lbl">Storage used</div></div>
+      <div class="ana-card"><div class="ana-val">${fmtB(total/Math.max(ALL.length,1))}</div><div class="ana-lbl">Avg file size</div></div>
+    </div>
+    <p style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:10px;">By type</p>
+    <div class="ana-bars">
+      ${Object.entries({Images:{...counts_,c:counts_.img,s:sizes_.img,col:COLORS.img},Documents:{c:counts_.doc,s:sizes_.doc,col:COLORS.doc},Videos:{c:counts_.vid,s:sizes_.vid,col:COLORS.vid},Other:{c:counts_.other,s:sizes_.other,col:COLORS.other}}).map(([label,d])=>`
+        <div class="ana-row">
+          <div class="ana-row-lbl">${label}</div>
+          <div class="ana-track"><div class="ana-fill" style="width:${pct(d.s)}%;background:${d.col}"></div></div>
+          <div class="ana-row-val">${fmtB(d.s)}</div>
+        </div>`).join('')}
+    </div>
+    <p style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:14px 0 8px;">Largest files</p>
+    ${top5.map(f=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px;"><span style="color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;margin-right:10px">${f.key.split('/').pop()}</span><span style="color:var(--muted);font-family:var(--font-mono,monospace);flex-shrink:0">${fmtB(f.size)}</span></div>`).join('')}`;
+  document.getElementById('anaOv').classList.add('on');
+}
+
+// ── E2E ENCRYPTION ────────────────────────────
+async function toggleEncryption(){
+  const btn=document.getElementById('encBtn');
+  if(ENC){
+    ENC=false;ENC_KEY=null;
+    btn.classList.remove('active');
+    btn.title='E2E Encryption off — click to enable';
+    toast('Encryption disabled','in');
+  } else {
+    try{
+      ENC_KEY=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt','decrypt']);
+      const raw=await crypto.subtle.exportKey('raw',ENC_KEY);
+      const hex=[...new Uint8Array(raw)].map(x=>x.toString(16).padStart(2,'0')).join('');
+      ENC=true;btn.classList.add('active');
+      btn.title='E2E Encryption ON — click to disable';
+      toast('Encryption ON — new uploads will be encrypted','ok');
+      sessionStorage.setItem('of_enc',hex);
+    }catch(e){toast('Encryption error: '+e.message,'er');}
+  }
+}
+
+
+// ── LOAD SAVED THEME ──────────────────────────
+(function(){
+  const t=localStorage.getItem('of_theme');
+  if(t==='light')document.body.classList.add('light');
+})();
+</script>
+</body>
+</html>
